@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#c49a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plano">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>Plano Alimentar · Junior</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Georgia,'Times New Roman',serif;background:#0f0f0f;color:#f0ede8;min-height:100dvh;overscroll-behavior:none}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1a1a1a,#2d1f0e);padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1.4rem 1.2rem;border-bottom:1px solid #2a2a2a;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top right,rgba(180,120,40,.18),transparent 65%);pointer-events:none}
+.hdr-eye{font-size:.58rem;letter-spacing:.28em;color:#a07840;text-transform:uppercase;font-family:sans-serif;margin-bottom:.3rem}
+.hdr h1{font-size:clamp(1.4rem,5vw,2rem);font-weight:400;line-height:1.15;margin-bottom:.25rem}
+.hdr h1 em{color:#c49a3c;font-style:italic}
+.hdr-sub{color:#777;font-size:.75rem;font-family:sans-serif}
+
+/* NAV TABS */
+.nav{display:flex;background:#111;border-bottom:1px solid #222;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:1;min-width:80px;padding:.75rem .5rem;font-family:sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:#555;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.nav-btn.active{color:#c49a3c;border-bottom-color:#c49a3c}
+
+/* PAGES */
+.page{display:none;padding:1.2rem 1.4rem;max-width:680px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2rem)}
+.page.active{display:block}
+
+/* SECTION LABEL */
+.slabel{font-size:.58rem;letter-spacing:.28em;color:#555;text-transform:uppercase;font-family:sans-serif;margin-bottom:.8rem;margin-top:1.4rem}
+.slabel:first-child{margin-top:0}
+
+/* DAY MACRO PANEL */
+.macro-panel{background:#161616;border:1px solid #252525;border-radius:.6rem;padding:1.1rem;margin-bottom:1.4rem}
+.macro-panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.macro-panel-title{font-family:sans-serif;font-size:.8rem;font-weight:700;color:#d4b87a}
+.macro-panel-kcal{font-family:sans-serif;font-size:1.3rem;font-weight:700;color:#c49a3c}
+.macro-panel-kcal span{font-size:.65rem;color:#666;font-weight:400;margin-left:.2rem}
+.macro-bars{display:grid;gap:.55rem;margin-bottom:.9rem}
+.mbar-row{display:grid;grid-template-columns:60px 1fr 50px;gap:.5rem;align-items:center}
+.mbar-label{font-family:sans-serif;font-size:.68rem;color:#888}
+.mbar-track{height:6px;background:#222;border-radius:3px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.mbar-val{font-family:sans-serif;font-size:.68rem;color:#ccc;text-align:right}
+.macro-pills{display:flex;gap:.5rem;flex-wrap:wrap}
+.pill{padding:.3rem .7rem;border-radius:2rem;font-family:sans-serif;font-size:.67rem;font-weight:600;border:1px solid}
+
+/* MEAL CARDS */
+.meal-card{background:#1a1a1a;border:1px solid #252525;border-left:3px solid var(--ac);border-radius:.5rem;margin-bottom:.9rem;overflow:hidden}
+.meal-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;cursor:pointer}
+.meal-head-left{display:flex;align-items:center;gap:.6rem}
+.meal-emoji{font-size:1.1rem}
+.meal-name{font-family:sans-serif;font-size:.82rem;font-weight:700;color:#e8e5e0}
+.meal-time{font-family:sans-serif;font-size:.65rem;color:#666;margin-top:.1rem}
+.meal-kcal-badge{font-family:sans-serif;font-size:.7rem;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);padding:.25rem .6rem;border-radius:2rem;border:1px solid color-mix(in srgb,var(--ac) 25%,transparent)}
+.meal-body{display:none;padding:0 1rem 1rem;border-top:1px solid #222}
+.meal-body.open{display:block}
+
+/* FOOD ITEMS */
+.food-item{display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;padding:.55rem 0;border-bottom:1px solid #1e1e1e}
+.food-item:last-of-type{border-bottom:none}
+.food-name{font-family:sans-serif;font-size:.78rem;color:#d0cdc8;cursor:pointer;transition:color .15s}
+.food-name:hover{color:#c49a3c}
+.food-qty{font-family:sans-serif;font-size:.72rem;color:#666;text-align:right}
+.food-macros-mini{font-family:sans-serif;font-size:.62rem;color:#555;text-align:right;line-height:1.4}
+.food-edit-btn{background:none;border:1px solid #2a2a2a;border-radius:.25rem;padding:.2rem .5rem;font-size:.65rem;color:#666;cursor:pointer;transition:all .15s;font-family:sans-serif}
+.food-edit-btn:hover{border-color:#c49a3c;color:#c49a3c}
+
+/* ADD FOOD BTN */
+.add-food-btn{display:flex;align-items:center;gap:.5rem;margin-top:.7rem;padding:.5rem .8rem;background:transparent;border:1px dashed #2a2a2a;border-radius:.35rem;color:#555;font-family:sans-serif;font-size:.73rem;cursor:pointer;width:100%;transition:all .2s}
+.add-food-btn:hover{border-color:#c49a3c55;color:#c49a3c}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#181818;border:1px solid #2a2a2a;border-radius:1rem 1rem 0 0;width:100%;max-width:640px;max-height:90dvh;overflow-y:auto;padding:1.4rem}
+.modal-title{font-size:1rem;font-weight:400;margin-bottom:1rem;color:#e8e5e0}
+.modal-close{position:absolute;top:1.2rem;right:1.4rem;background:none;border:none;color:#666;font-size:1.2rem;cursor:pointer}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:.8rem}
+.search-input{width:100%;background:#111;border:1px solid #2a2a2a;border-radius:.4rem;padding:.65rem .65rem .65rem 2.2rem;color:#f0ede8;font-family:sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:#c49a3c55}
+.search-icon{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:#555;font-size:.9rem}
+.search-results{max-height:220px;overflow-y:auto;border:1px solid #222;border-radius:.4rem;background:#111}
+.search-result-item{padding:.65rem .9rem;font-family:sans-serif;font-size:.8rem;color:#d0cdc8;cursor:pointer;border-bottom:1px solid #1a1a1a;display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.search-result-item:hover{background:#1e1e1e}
+.search-result-item:last-child{border-bottom:none}
+.sri-macros{font-size:.65rem;color:#666;text-align:right;line-height:1.5}
+
+/* QUICK LIST */
+.quick-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.quick-chip{padding:.3rem .7rem;background:#161616;border:1px solid #252525;border-radius:2rem;font-family:sans-serif;font-size:.68rem;color:#aaa;cursor:pointer;transition:all .15s}
+.quick-chip:hover{border-color:#c49a3c55;color:#c49a3c}
+.quick-chip.selected{border-color:#c49a3c;background:color-mix(in srgb,#c49a3c 15%,transparent);color:#c49a3c}
+
+/* QTY EDITOR */
+.qty-editor{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.8rem}
+.qty-group label{font-family:sans-serif;font-size:.68rem;color:#888;display:block;margin-bottom:.3rem}
+.qty-input{width:100%;background:#111;border:1px solid #2a2a2a;border-radius:.35rem;padding:.5rem .65rem;color:#f0ede8;font-family:sans-serif;font-size:.9rem;outline:none}
+.qty-input:focus{border-color:#c49a3c55}
+.selected-food-preview{background:#111;border:1px solid #252525;border-radius:.4rem;padding:.8rem;margin-top:.8rem;font-family:sans-serif;font-size:.75rem;color:#aaa;line-height:1.8}
+.selected-food-name{font-size:.85rem;color:#e8e5e0;font-weight:600;margin-bottom:.4rem}
+
+/* ACTION BTNS */
+.btn-row{display:flex;gap:.6rem;margin-top:1rem}
+.btn-primary{flex:1;background:#c49a3c;color:#0f0f0f;border:none;border-radius:.4rem;padding:.7rem;font-family:sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.9}
+.btn-ghost{flex:1;background:transparent;color:#888;border:1px solid #2a2a2a;border-radius:.4rem;padding:.7rem;font-family:sans-serif;font-size:.82rem;cursor:pointer}
+.btn-danger{background:#2d0a14;color:#e57373;border:1px solid #c0394444;border-radius:.4rem;padding:.7rem 1rem;font-family:sans-serif;font-size:.82rem;cursor:pointer}
+
+/* RULES PAGE */
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.2rem}
+.rule{background:#161616;border:1px solid #222;border-radius:.4rem;padding:.85rem}
+.rule-icon{font-size:1.1rem;margin-bottom:.3rem}
+.rule-title{font-family:sans-serif;font-size:.72rem;font-weight:700;color:#d4b87a;margin-bottom:.2rem}
+.rule-desc{font-family:sans-serif;font-size:.68rem;color:#777;line-height:1.5}
+
+/* ROUTINE */
+.routine-block{background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #2a3a5c;border-radius:.5rem;padding:1.2rem;margin-bottom:1.2rem}
+.routine-label{font-size:.58rem;letter-spacing:.28em;color:#4a7fc1;text-transform:uppercase;font-family:sans-serif;margin-bottom:.9rem}
+.rrow{display:flex;gap:.9rem;margin-bottom:.5rem;align-items:flex-start}
+.rt{font-family:sans-serif;font-size:.68rem;color:#4a7fc1;font-weight:700;min-width:2.8rem;margin-top:.05rem}
+.rd{font-family:sans-serif;font-size:.75rem;color:#9aaec8;line-height:1.4}
+
+.footer{text-align:center;font-family:sans-serif;font-size:.65rem;color:#444;padding-top:1rem;line-height:1.7}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);left:50%;transform:translateX(-50%) translateY(100px);background:#c49a3c;color:#0f0f0f;padding:.5rem 1.2rem;border-radius:2rem;font-family:sans-serif;font-size:.78rem;font-weight:700;z-index:200;transition:transform .3s ease;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eye">Plano Estratégico · Editável</div>
+  <h1>Sua Alimentação.<br><em>Recalibrada.</em></h1>
+  <p class="hdr-sub">98kg · Pré-hipertensão · PPL + Cardio matinal</p>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('plano',this)">📋 Plano</button>
+  <button class="nav-btn" onclick="showPage('macros',this)">📊 Macros</button>
+  <button class="nav-btn" onclick="showPage('regras',this)">⚡ Regras</button>
+  <button class="nav-btn" onclick="showPage('rotina',this)">🕐 Rotina</button>
+</div>
+
+<!-- PAGE: PLANO -->
+<div class="page active" id="page-plano">
+  <div class="slabel">Refeições do dia</div>
+  <div id="meals-container"></div>
+</div>
+
+<!-- PAGE: MACROS -->
+<div class="page" id="page-macros">
+  <div class="slabel">Resumo nutricional do dia</div>
+  <div class="macro-panel">
+    <div class="macro-panel-top">
+      <div class="macro-panel-title">Total diário</div>
+      <div class="macro-panel-kcal" id="total-kcal">0 <span>kcal</span></div>
+    </div>
+    <div class="macro-bars" id="macro-bars-detail"></div>
+    <div class="macro-pills" id="macro-pills"></div>
+  </div>
+  <div class="slabel">Por refeição</div>
+  <div id="per-meal-macros"></div>
+</div>
+
+<!-- PAGE: REGRAS -->
+<div class="page" id="page-regras">
+  <div class="slabel">Regras inegociáveis</div>
+  <div class="rules-grid">
+    <div class="rule"><div class="rule-icon">🧂</div><div class="rule-title">Sódio &lt; 2g/dia</div><div class="rule-desc">Corte temperos prontos e embutidos. Use ervas e limão no lugar do sal.</div></div>
+    <div class="rule"><div class="rule-icon">💧</div><div class="rule-title">Água: 3–3,5L/dia</div><div class="rule-desc">Hidratação reduz pressão diretamente. Comece o dia com 500ml em jejum.</div></div>
+    <div class="rule"><div class="rule-icon">🍌</div><div class="rule-title">Potássio é aliado</div><div class="rule-desc">Banana, batata-doce, abacate, espinafre — contrarregulam o sódio.</div></div>
+    <div class="rule"><div class="rule-icon">🚫</div><div class="rule-title">Os vilões</div><div class="rule-desc">Pizza e hambúrguer: máx. 1x/semana, sábado, escolha consciente.</div></div>
+    <div class="rule"><div class="rule-icon">😴</div><div class="rule-title">Sono: 23h</div><div class="rule-desc">Cortisol alto = pressão alta. Calibre o horário já agora, antes de abril.</div></div>
+    <div class="rule"><div class="rule-icon">⏱️</div><div class="rule-title">Pausa ativa/hora</div><div class="rule-desc">Levante 5 min por hora enquanto sentado. Simples e poderoso.</div></div>
+  </div>
+  <div class="slabel">Metas diárias</div>
+  <div class="macro-panel">
+    <div class="macro-bars">
+      <div class="mbar-row"><span class="mbar-label">Calorias</span><div class="mbar-track" style="flex:1"><div class="mbar-fill" style="width:100%;background:#c49a3c"></div></div><span class="mbar-val">~2400 kcal</span></div>
+      <div class="mbar-row"><span class="mbar-label">Proteína</span><div class="mbar-track" style="flex:1"><div class="mbar-fill" style="width:100%;background:#4caf50"></div></div><span class="mbar-val">~160g</span></div>
+      <div class="mbar-row"><span class="mbar-label">Sódio</span><div class="mbar-track" style="flex:1"><div class="mbar-fill" style="width:100%;background:#ef5350"></div></div><span class="mbar-val">&lt; 2000mg</span></div>
+      <div class="mbar-row"><span class="mbar-label">Potássio</span><div class="mbar-track" style="flex:1"><div class="mbar-fill" style="width:100%;background:#42a5f5"></div></div><span class="mbar-val">&gt; 3500mg</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: ROTINA -->
+<div class="page" id="page-rotina">
+  <div class="slabel">A partir de Abril</div>
+  <div class="routine-block">
+    <div class="routine-label">Rotina Ideal · Dias úteis</div>
+    <div class="rrow"><span class="rt">06h30</span><span class="rd">Cardio leve 25–30min (caminhada, bike, elíptico)</span></div>
+    <div class="rrow"><span class="rt">07h00</span><span class="rd">Café da manhã proteico</span></div>
+    <div class="rrow"><span class="rt">08h30</span><span class="rd">Trabalho — pausa ativa a cada 1h</span></div>
+    <div class="rrow"><span class="rt">12h00</span><span class="rd">Almoço completo (sem pular)</span></div>
+    <div class="rrow"><span class="rt">15h30</span><span class="rd">Lanche estratégico — whey + iogurte</span></div>
+    <div class="rrow"><span class="rt">18h30</span><span class="rd">Pré-treino</span></div>
+    <div class="rrow"><span class="rt">19h00</span><span class="rd">Treino PPL</span></div>
+    <div class="rrow"><span class="rt">21h00</span><span class="rd">Jantar leve + hidratação</span></div>
+    <div class="rrow"><span class="rt">23h00</span><span class="rd">Sono — sem tela 30 min antes</span></div>
+  </div>
+  <div class="footer">
+    Plano desenvolvido com base nas suas informações pessoais.<br>
+    Consulte um nutricionista esportivo para ajuste de macros e calorias.
+  </div>
+</div>
+
+<!-- MODAL: FOOD EDITOR -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">Editar alimento</div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="search-input" type="text" placeholder="Buscar alimento..." oninput="onSearch(this.value)" autocomplete="off">
+    </div>
+    <div id="search-results" class="search-results" style="display:none"></div>
+
+    <!-- QUICK LIST -->
+    <div id="quick-label" class="slabel" style="margin-top:.8rem">Sugestões da refeição</div>
+    <div class="quick-list" id="quick-list"></div>
+
+    <!-- SELECTED PREVIEW -->
+    <div id="selected-preview" style="display:none">
+      <div class="selected-food-preview">
+        <div class="selected-food-name" id="prev-name"></div>
+        <div id="prev-macros"></div>
+      </div>
+      <div class="qty-editor">
+        <div class="qty-group">
+          <label>Quantidade (g / ml)</label>
+          <input class="qty-input" id="qty-input" type="number" min="1" max="2000" value="100" oninput="updatePreview()">
+        </div>
+        <div class="qty-group">
+          <label>Unidade</label>
+          <input class="qty-input" id="unit-input" type="text" placeholder="g" value="g">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" id="modal-btns">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="confirmFood()" id="confirm-btn" style="display:none">Confirmar</button>
+    </div>
+    <div id="delete-row" style="display:none;margin-top:.5rem">
+      <button class="btn-danger" style="width:100%" onclick="deleteFood()">🗑 Remover alimento</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── NUTRITIONAL DATABASE (per 100g/ml) ───────────────────────────────────────
+// { kcal, prot, carb, fat, sodium(mg), potassium(mg) }
+const DB = {
+  // PROTEÍNAS
+  "Frango grelhado":        {kcal:165,prot:31,carb:0,fat:3.6,sodium:74,potassium:256},
+  "Peito de frango cozido": {kcal:158,prot:32,carb:0,fat:2.7,sodium:65,potassium:240},
+  "Carne bovina magra":     {kcal:219,prot:26,carb:0,fat:12,sodium:55,potassium:318},
+  "Patinho moído":          {kcal:189,prot:25,carb:0,fat:9.5,sodium:66,potassium:302},
+  "Tilápia grelhada":       {kcal:128,prot:26,carb:0,fat:2.7,sodium:52,potassium:302},
+  "Salmão":                 {kcal:208,prot:20,carb:0,fat:13,sodium:59,potassium:363},
+  "Atum em água":           {kcal:116,prot:26,carb:0,fat:.5,sodium:396,potassium:237},
+  "Ovo inteiro":            {kcal:155,prot:13,carb:1.1,fat:11,sodium:124,potassium:126},
+  "Clara de ovo":           {kcal:52,prot:11,carb:.7,fat:.2,sodium:166,potassium:163},
+  "Whey protein":           {kcal:380,prot:75,carb:8,fat:5,sodium:150,potassium:480},
+  "Queijo cottage":         {kcal:98,prot:11,carb:3.4,fat:4.3,sodium:364,potassium:104},
+  "Queijo branco":          {kcal:264,prot:17,carb:3,fat:20,sodium:458,potassium:116},
+  "Ricota":                 {kcal:174,prot:11,carb:3,fat:13,sodium:84,potassium:105},
+  "Iogurte grego natural":  {kcal:97,prot:9,carb:3.6,fat:5,sodium:36,potassium:141},
+
+  // CARBOIDRATOS
+  "Arroz branco cozido":    {kcal:130,prot:2.7,carb:28,fat:.3,sodium:1,potassium:35},
+  "Arroz integral cozido":  {kcal:123,prot:2.6,carb:26,fat:.9,sodium:5,potassium:79},
+  "Batata-doce cozida":     {kcal:86,prot:1.6,carb:20,fat:.1,sodium:27,potassium:337},
+  "Batata inglesa cozida":  {kcal:86,prot:2,carb:20,fat:.1,sodium:6,potassium:421},
+  "Inhame cozido":          {kcal:118,prot:1.5,carb:28,fat:.1,sodium:9,potassium:670},
+  "Mandioca cozida":        {kcal:152,prot:.9,carb:36,fat:.3,sodium:14,potassium:271},
+  "Macarrão integral cozido":{kcal:124,prot:5,carb:26,fat:.8,sodium:3,potassium:81},
+  "Pão integral":           {kcal:247,prot:9,carb:41,fat:4,sodium:450,potassium:250},
+  "Tapioca":                {kcal:346,prot:.2,carb:85,fat:.2,sodium:1,potassium:11},
+  "Aveia em flocos":        {kcal:389,prot:17,carb:66,fat:7,sodium:2,potassium:429},
+  "Granola sem açúcar":     {kcal:471,prot:10,carb:64,fat:20,sodium:24,potassium:361},
+
+  // LEGUMINOSAS
+  "Feijão cozido":          {kcal:77,prot:5,carb:14,fat:.5,sodium:238,potassium:255},
+  "Lentilha cozida":        {kcal:116,prot:9,carb:20,fat:.4,sodium:2,potassium:369},
+  "Grão-de-bico cozido":    {kcal:164,prot:9,carb:27,fat:2.6,sodium:7,potassium:291},
+  "Ervilha cozida":         {kcal:84,prot:5.4,carb:15,fat:.4,sodium:3,potassium:244},
+
+  // VEGETAIS
+  "Brócolis cozido":        {kcal:35,prot:2.4,carb:7,fat:.4,sodium:41,potassium:293},
+  "Espinafre cru":          {kcal:23,prot:2.9,carb:3.6,fat:.4,sodium:79,potassium:558},
+  "Abobrinha cozida":       {kcal:17,prot:1.2,carb:3.5,fat:.3,sodium:3,potassium:261},
+  "Cenoura crua":           {kcal:41,prot:.9,carb:10,fat:.2,sodium:69,potassium:320},
+  "Tomate":                 {kcal:18,prot:.9,carb:3.9,fat:.2,sodium:5,potassium:237},
+  "Alface":                 {kcal:15,prot:1.4,carb:2.9,fat:.2,sodium:28,potassium:247},
+  "Chuchu cozido":          {kcal:19,prot:.8,carb:4.5,fat:.1,sodium:2,potassium:125},
+  "Beterraba cozida":       {kcal:43,prot:1.6,carb:10,fat:.2,sodium:65,potassium:305},
+  "Pepino":                 {kcal:16,prot:.7,carb:3.6,fat:.1,sodium:2,potassium:147},
+  "Couve refogada":         {kcal:36,prot:2.1,carb:7.2,fat:.5,sodium:9,potassium:228},
+
+  // FRUTAS
+  "Banana":                 {kcal:89,prot:1.1,carb:23,fat:.3,sodium:1,potassium:358},
+  "Mamão":                  {kcal:43,prot:.5,carb:11,fat:.3,sodium:8,potassium:182},
+  "Abacate":                {kcal:160,prot:2,carb:9,fat:15,sodium:7,potassium:485},
+  "Maçã":                   {kcal:52,prot:.3,carb:14,fat:.2,sodium:1,potassium:107},
+  "Laranja":                {kcal:47,prot:.9,carb:12,fat:.1,sodium:0,potassium:181},
+  "Morango":                {kcal:32,prot:.7,carb:7.7,fat:.3,sodium:1,potassium:153},
+  "Melancia":               {kcal:30,prot:.6,carb:7.6,fat:.2,sodium:1,potassium:112},
+
+  // GORDURAS / OLEAGINOSAS
+  "Pasta de amendoim":      {kcal:588,prot:25,carb:20,fat:50,sodium:17,potassium:649},
+  "Amêndoas":               {kcal:579,prot:21,carb:22,fat:50,sodium:1,potassium:733},
+  "Castanha-do-pará":       {kcal:656,prot:14,carb:12,fat:66,sodium:3,potassium:659},
+  "Azeite de oliva":        {kcal:884,prot:0,carb:0,fat:100,sodium:2,potassium:1},
+  "Coco ralado s/ açúcar":  {kcal:660,prot:6.9,carb:24,fat:65,sodium:37,potassium:543},
+
+  // LATICÍNIOS
+  "Leite integral":         {kcal:61,prot:3.2,carb:4.8,fat:3.3,sodium:43,potassium:150},
+  "Leite desnatado":        {kcal:35,prot:3.4,carb:4.9,fat:.2,sodium:44,potassium:156},
+
+  // SUPLEMENTOS / OUTROS
+  "Creatina":               {kcal:0,prot:0,carb:0,fat:0,sodium:0,potassium:0},
+  "Café preto":             {kcal:2,prot:.3,carb:0,fat:0,sodium:2,potassium:116},
+  "Chá verde":              {kcal:1,prot:.2,carb:.2,fat:0,sodium:3,potassium:20},
+
+  // VILÕES (para rastrear escapamentos)
+  "Pizza (fatia)":          {kcal:266,prot:11,carb:33,fat:10,sodium:598,potassium:172},
+  "Hambúrguer":             {kcal:295,prot:17,carb:24,fat:14,sodium:396,potassium:263},
+  "Salgadinho fofura":      {kcal:498,prot:6,carb:63,fat:25,sodium:780,potassium:180},
+  "Bolacha recheada":       {kcal:490,prot:5,carb:68,fat:22,sodium:310,potassium:120},
+};
+
+// ─── MEAL TEMPLATES ───────────────────────────────────────────────────────────
+const MEAL_TEMPLATES = [
+  {
+    id:"cafe", name:"Café da Manhã", time:"06h30", emoji:"☀️", accent:"#2e7d32",
+    suggestions:["Ovo inteiro","Pão integral","Queijo branco","Banana","Café preto","Aveia em flocos","Iogurte grego natural"],
+    items:[
+      {name:"Ovo inteiro",qty:165,unit:"g"},
+      {name:"Pão integral",qty:60,unit:"g"},
+      {name:"Queijo branco",qty:30,unit:"g"},
+      {name:"Banana",qty:100,unit:"g"},
+    ]
+  },
+  {
+    id:"cardio", name:"Pré-Cardio", time:"07h00", emoji:"🏃", accent:"#e65100",
+    suggestions:["Banana","Café preto","Chá verde"],
+    items:[
+      {name:"Banana",qty:80,unit:"g"},
+    ]
+  },
+  {
+    id:"almoco", name:"Almoço", time:"12h00", emoji:"🍽️", accent:"#1565c0",
+    suggestions:["Frango grelhado","Arroz integral cozido","Feijão cozido","Brócolis cozido","Cenoura crua","Tomate","Alface","Azeite de oliva","Batata-doce cozida"],
+    items:[
+      {name:"Frango grelhado",qty:180,unit:"g"},
+      {name:"Arroz integral cozido",qty:150,unit:"g"},
+      {name:"Feijão cozido",qty:80,unit:"g"},
+      {name:"Brócolis cozido",qty:80,unit:"g"},
+      {name:"Tomate",qty:60,unit:"g"},
+      {name:"Azeite de oliva",qty:10,unit:"ml"},
+    ]
+  },
+  {
+    id:"lanche", name:"Lanche", time:"15h30", emoji:"🥤", accent:"#880e4f",
+    suggestions:["Whey protein","Iogurte grego natural","Banana","Ovo inteiro","Pasta de amendoim","Maçã","Morango"],
+    items:[
+      {name:"Whey protein",qty:35,unit:"g"},
+      {name:"Iogurte grego natural",qty:170,unit:"g"},
+    ]
+  },
+  {
+    id:"pretreino", name:"Pré-Treino", time:"18h30", emoji:"💪", accent:"#4527a0",
+    suggestions:["Banana","Pão integral","Pasta de amendoim","Batata-doce cozida","Frango grelhado","Creatina"],
+    items:[
+      {name:"Banana",qty:100,unit:"g"},
+      {name:"Pão integral",qty:50,unit:"g"},
+      {name:"Pasta de amendoim",qty:20,unit:"g"},
+    ]
+  },
+  {
+    id:"jantar", name:"Jantar", time:"21h00", emoji:"🌙", accent:"#3949ab",
+    suggestions:["Frango grelhado","Tilápia grelhada","Atum em água","Ovo inteiro","Abobrinha cozida","Brócolis cozido","Arroz integral cozido","Inhame cozido","Espinafre cru"],
+    items:[
+      {name:"Tilápia grelhada",qty:160,unit:"g"},
+      {name:"Abobrinha cozida",qty:100,unit:"g"},
+      {name:"Arroz integral cozido",qty:80,unit:"g"},
+      {name:"Espinafre cru",qty:60,unit:"g"},
+    ]
+  },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('plano-state') || 'null');
+if (!state) {
+  state = { meals: MEAL_TEMPLATES.map(t => ({ ...t, items: t.items.map(i => ({...i})) })) };
+}
+
+let modalCtx = { mealId: null, itemIdx: null, selectedFood: null };
+
+// ─── NUTRITION CALC ───────────────────────────────────────────────────────────
+function calcItem(item) {
+  const fd = DB[item.name];
+  if (!fd) return { kcal:0, prot:0, carb:0, fat:0, sodium:0, potassium:0 };
+  const ratio = item.qty / 100;
+  return {
+    kcal:      fd.kcal      * ratio,
+    prot:      fd.prot      * ratio,
+    carb:      fd.carb      * ratio,
+    fat:       fd.fat       * ratio,
+    sodium:    fd.sodium    * ratio,
+    potassium: fd.potassium * ratio,
+  };
+}
+
+function calcMeal(meal) {
+  const zero = { kcal:0, prot:0, carb:0, fat:0, sodium:0, potassium:0 };
+  return meal.items.reduce((acc, item) => {
+    const n = calcItem(item);
+    Object.keys(acc).forEach(k => acc[k] += n[k]);
+    return acc;
+  }, zero);
+}
+
+function calcDay() {
+  const zero = { kcal:0, prot:0, carb:0, fat:0, sodium:0, potassium:0 };
+  return state.meals.reduce((acc, meal) => {
+    const n = calcMeal(meal);
+    Object.keys(acc).forEach(k => acc[k] += n[k]);
+    return acc;
+  }, zero);
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  renderMeals();
+  renderMacros();
+  saveState();
+}
+
+function renderMeals() {
+  const c = document.getElementById('meals-container');
+  c.innerHTML = '';
+  state.meals.forEach(meal => {
+    const mNut = calcMeal(meal);
+    const div = document.createElement('div');
+    div.className = 'meal-card';
+    div.style.setProperty('--ac', meal.accent);
+
+    const itemsHTML = meal.items.map((item, idx) => {
+      const n = calcItem(item);
+      return `
+        <div class="food-item">
+          <span class="food-name" onclick="openEdit('${meal.id}',${idx})">${item.name}</span>
+          <span class="food-qty">${item.qty}${item.unit}</span>
+          <div>
+            <div class="food-macros-mini">${Math.round(n.kcal)}kcal · P${Math.round(n.prot*10)/10}g</div>
+            <div class="food-macros-mini" style="color:#ef535066">Na${Math.round(n.sodium)}mg</div>
+          </div>
+          <button class="food-edit-btn" onclick="openEdit('${meal.id}',${idx})">✏️</button>
+        </div>`;
+    }).join('');
+
+    div.innerHTML = `
+      <div class="meal-head" onclick="toggleMeal('${meal.id}')">
+        <div class="meal-head-left">
+          <span class="meal-emoji">${meal.emoji}</span>
+          <div>
+            <div class="meal-name">${meal.name}</div>
+            <div class="meal-time">${meal.time}</div>
+          </div>
+        </div>
+        <div class="meal-kcal-badge">${Math.round(mNut.kcal)} kcal</div>
+      </div>
+      <div class="meal-body" id="body-${meal.id}">
+        ${itemsHTML}
+        <button class="add-food-btn" onclick="openAdd('${meal.id}')">
+          ＋ Adicionar alimento
+        </button>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function toggleMeal(id) {
+  const b = document.getElementById('body-' + id);
+  b.classList.toggle('open');
+}
+
+function renderMacros() {
+  const d = calcDay();
+  const total = d.prot + d.carb + d.fat || 1;
+  const pProt = Math.round(d.prot * 4 / (d.kcal || 1) * 100);
+  const pCarb = Math.round(d.carb * 4 / (d.kcal || 1) * 100);
+  const pFat  = Math.round(d.fat  * 9 / (d.kcal || 1) * 100);
+
+  document.getElementById('total-kcal').innerHTML = `${Math.round(d.kcal)} <span>kcal</span>`;
+
+  const bars = [
+    { label: 'Proteína',    val: Math.round(d.prot*10)/10,  unit: 'g',  pct: pProt, color: '#4caf50', max: 160 },
+    { label: 'Carboidrato', val: Math.round(d.carb*10)/10,  unit: 'g',  pct: pCarb, color: '#c49a3c', max: 270 },
+    { label: 'Gordura',     val: Math.round(d.fat*10)/10,   unit: 'g',  pct: pFat,  color: '#ff9800', max: 80 },
+    { label: 'Sódio',       val: Math.round(d.sodium),      unit: 'mg', pct: Math.min(100, Math.round(d.sodium/2000*100)), color: '#ef5350', max: 2000 },
+    { label: 'Potássio',    val: Math.round(d.potassium),   unit: 'mg', pct: Math.min(100, Math.round(d.potassium/3500*100)), color: '#42a5f5', max: 3500 },
+  ];
+
+  document.getElementById('macro-bars-detail').innerHTML = bars.map(b => `
+    <div class="mbar-row">
+      <span class="mbar-label">${b.label}</span>
+      <div class="mbar-track" style="flex:1">
+        <div class="mbar-fill" style="width:${b.pct}%;background:${b.color}"></div>
+      </div>
+      <span class="mbar-val">${b.val}${b.unit}</span>
+    </div>`).join('');
+
+  document.getElementById('macro-pills').innerHTML = `
+    <span class="pill" style="color:#4caf50;border-color:#4caf5044;background:#4caf5011">P ${pProt}%</span>
+    <span class="pill" style="color:#c49a3c;border-color:#c49a3c44;background:#c49a3c11">C ${pCarb}%</span>
+    <span class="pill" style="color:#ff9800;border-color:#ff980044;background:#ff980011">G ${pFat}%</span>
+    <span class="pill" style="color:${d.sodium>2000?'#ef5350':'#888'};border-color:${d.sodium>2000?'#ef535044':'#33333344'}">Na ${Math.round(d.sodium)}mg ${d.sodium>2000?'⚠️':''}</span>
+    <span class="pill" style="color:${d.potassium>=3500?'#42a5f5':'#888'};border-color:#42a5f544">K ${Math.round(d.potassium)}mg</span>`;
+
+  // Per meal
+  document.getElementById('per-meal-macros').innerHTML = state.meals.map(meal => {
+    const n = calcMeal(meal);
+    const prot_pct = Math.round(n.prot * 4 / (n.kcal || 1) * 100);
+    const carb_pct = Math.round(n.carb * 4 / (n.kcal || 1) * 100);
+    const fat_pct  = Math.round(n.fat  * 9 / (n.kcal || 1) * 100);
+    return `
+      <div class="macro-panel" style="border-left:3px solid ${meal.accent}">
+        <div class="macro-panel-top">
+          <div class="macro-panel-title">${meal.emoji} ${meal.name}</div>
+          <div style="font-family:sans-serif;font-size:1rem;font-weight:700;color:${meal.accent}">${Math.round(n.kcal)} <span style="font-size:.65rem;color:#666;font-weight:400">kcal</span></div>
+        </div>
+        <div class="macro-pills">
+          <span class="pill" style="color:#4caf50;border-color:#4caf5044;background:#4caf5011">P ${Math.round(n.prot*10)/10}g (${prot_pct}%)</span>
+          <span class="pill" style="color:#c49a3c;border-color:#c49a3c44;background:#c49a3c11">C ${Math.round(n.carb*10)/10}g (${carb_pct}%)</span>
+          <span class="pill" style="color:#ff9800;border-color:#ff980044;background:#ff980011">G ${Math.round(n.fat*10)/10}g (${fat_pct}%)</span>
+          <span class="pill" style="color:${n.sodium>600?'#ef5350':'#888'};border-color:#33333344">Na ${Math.round(n.sodium)}mg</span>
+          <span class="pill" style="color:#42a5f5;border-color:#42a5f544">K ${Math.round(n.potassium)}mg</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openAdd(mealId) {
+  modalCtx = { mealId, itemIdx: null, selectedFood: null };
+  const meal = state.meals.find(m => m.id === mealId);
+  document.getElementById('modal-title').textContent = `Adicionar em ${meal.name}`;
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('selected-preview').style.display = 'none';
+  document.getElementById('confirm-btn').style.display = 'none';
+  document.getElementById('delete-row').style.display = 'none';
+  document.getElementById('qty-input').value = 100;
+  document.getElementById('unit-input').value = 'g';
+  renderQuickList(meal.suggestions);
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEdit(mealId, idx) {
+  modalCtx = { mealId, itemIdx: idx, selectedFood: null };
+  const meal = state.meals.find(m => m.id === mealId);
+  const item = meal.items[idx];
+  document.getElementById('modal-title').textContent = `Editar: ${item.name}`;
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('qty-input').value = item.qty;
+  document.getElementById('unit-input').value = item.unit;
+  document.getElementById('delete-row').style.display = 'block';
+  renderQuickList(meal.suggestions);
+  selectFood(item.name);
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function renderQuickList(suggestions) {
+  document.getElementById('quick-label').style.display = 'block';
+  document.getElementById('quick-list').innerHTML = suggestions.map(s =>
+    `<div class="quick-chip" onclick="selectFood('${s}')">${s}</div>`
+  ).join('');
+}
+
+function onSearch(q) {
+  const resultsEl = document.getElementById('search-results');
+  if (q.length < 2) { resultsEl.style.display = 'none'; return; }
+  const matches = Object.keys(DB).filter(k => k.toLowerCase().includes(q.toLowerCase())).slice(0, 15);
+  if (!matches.length) { resultsEl.style.display = 'none'; return; }
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = matches.map(name => {
+    const fd = DB[name];
+    return `<div class="search-result-item" onclick="selectFood('${name}')">
+      <span>${name}</span>
+      <span class="sri-macros">${fd.kcal}kcal/100g<br>P${fd.prot}g · Na${fd.sodium}mg</span>
+    </div>`;
+  }).join('');
+}
+
+function selectFood(name) {
+  modalCtx.selectedFood = name;
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('selected-preview').style.display = 'block';
+  document.getElementById('confirm-btn').style.display = 'block';
+  document.querySelectorAll('.quick-chip').forEach(c => {
+    c.classList.toggle('selected', c.textContent === name);
+  });
+  updatePreview();
+}
+
+function updatePreview() {
+  if (!modalCtx.selectedFood) return;
+  const name = modalCtx.selectedFood;
+  const qty = parseFloat(document.getElementById('qty-input').value) || 100;
+  const fd = DB[name];
+  if (!fd) return;
+  const ratio = qty / 100;
+  document.getElementById('prev-name').textContent = name;
+  document.getElementById('prev-macros').innerHTML = `
+    <span style="color:#c49a3c">${Math.round(fd.kcal * ratio)} kcal</span> &nbsp;·&nbsp;
+    Proteína: <strong>${Math.round(fd.prot * ratio * 10)/10}g</strong> &nbsp;·&nbsp;
+    Carbo: <strong>${Math.round(fd.carb * ratio * 10)/10}g</strong><br>
+    Gordura: <strong>${Math.round(fd.fat * ratio * 10)/10}g</strong> &nbsp;·&nbsp;
+    Sódio: <strong style="color:${fd.sodium * ratio > 400 ? '#ef5350' : '#aaa'}">${Math.round(fd.sodium * ratio)}mg</strong> &nbsp;·&nbsp;
+    Potássio: <strong style="color:#42a5f5">${Math.round(fd.potassium * ratio)}mg</strong>`;
+}
+
+function confirmFood() {
+  const name = modalCtx.selectedFood;
+  const qty = parseFloat(document.getElementById('qty-input').value) || 100;
+  const unit = document.getElementById('unit-input').value || 'g';
+  if (!name) return;
+
+  const meal = state.meals.find(m => m.id === modalCtx.mealId);
+  if (modalCtx.itemIdx !== null) {
+    meal.items[modalCtx.itemIdx] = { name, qty, unit };
+  } else {
+    meal.items.push({ name, qty, unit });
+  }
+  closeModal();
+  render();
+  showToast(modalCtx.itemIdx !== null ? 'Alimento atualizado ✓' : 'Alimento adicionado ✓');
+}
+
+function deleteFood() {
+  if (modalCtx.itemIdx === null) return;
+  const meal = state.meals.find(m => m.id === modalCtx.mealId);
+  meal.items.splice(modalCtx.itemIdx, 1);
+  closeModal();
+  render();
+  showToast('Alimento removido');
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'macros') renderMacros();
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function saveState() {
+  localStorage.setItem('plano-state', JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Close modal on backdrop click
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// PWA
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+
+// Init
+render();
+</script>
+</body>
+</html>
